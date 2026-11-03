@@ -160,3 +160,8 @@ export function monthGrid(monthKey: string): string[][] {
   }
   return weeks;
 }
+
+/** Deadlines without a known time are stored as 23:59 IST and shown as "end of day". */
+export function formatDeadline(instant: Date, timeKnown: boolean): string {
+  return timeKnown ? formatDateTime(instant) : `${formatDate(instant)}, end of day`;
+}
