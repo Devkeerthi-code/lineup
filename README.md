@@ -104,11 +104,11 @@ Requires Node 20.9+ and a Postgres database (a free Neon project works).
 cp .env.example .env        # then fill in the values (each is explained in the file)
 npm install                 # also generates the Prisma client
 npx prisma migrate deploy   # create the tables
-npm run db:seed             # optional: DEMO events + a local demo login
+npm run db:seed             # optional: DEMO events for the login in DEMO_EMAIL / DEMO_PASSWORD
 npm run dev
 ```
 
-Open http://localhost:3000. With the seed, sign in on the Password tab as `demo@lineup.local` / `lineup-demo` (local only; the seed refuses to create this account in production). In development, magic sign-in links are also printed to the terminal, so you can sign in without email set up.
+Open http://localhost:3000 and create an account on the Password tab, or tap "Load demo events" on the empty dashboard to try it with sample data. To set up a shared demo login for showing the app, put `DEMO_EMAIL` and `DEMO_PASSWORD` in `.env` and run `npm run db:seed`; keep those values out of the repo. In development, magic sign-in links are also printed to the terminal, so you can sign in without email set up.
 
 Other commands: `npm test` (unit tests), `npm run lint`, `npm run typecheck`, `npm run build`, `npm run stats` (usage numbers).
 

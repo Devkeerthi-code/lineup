@@ -7,7 +7,7 @@ const prisma = new PrismaClient({ adapter: new PrismaPg({ connectionString: proc
 
 async function main() {
   const [users, realEvents, demoEvents, teams, byAction] = await Promise.all([
-    prisma.user.count({ where: { email: { not: "demo@lineup.local" } } }),
+    prisma.user.count({ where: { email: { not: process.env.DEMO_EMAIL?.toLowerCase() ?? "" } } }),
     prisma.event.count({ where: { isDemo: false } }),
     prisma.event.count({ where: { isDemo: true } }),
     prisma.team.count(),
