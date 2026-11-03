@@ -12,20 +12,20 @@ import { LOOKAHEAD_MS, planReminders, type DeadlineForReminders, type ReminderJo
 
 const MAX_ATTEMPTS = 3;
 
-const keyWhere = (k: ReminderKey) => ({
-  deadlineId_userId_offset_channel: { deadlineId: k.deadlineId, userId: k.userId, offset: k.offset, channel: k.channel },
-});
+// Callers pass whole jobs; only these four columns may reach the query.
+const keyFields = (k: ReminderKey) => ({ deadlineId: k.deadlineId, userId: k.userId, offset: k.offset, channel: k.channel });
+const keyWhere = (k: ReminderKey) => ({ deadlineId_userId_offset_channel: keyFields(k) });
 
 /** Relies on the unique index on (deadlineId, userId, offset, channel). */
 export const prismaReminderStore: ReminderStore = {
   async claim(k) {
     try {
-      await prisma.reminderLog.create({ data: { deadlineId: k.deadlineId, userId: k.userId, offset: k.offset, channel: k.channel } });
+      await prisma.reminderLog.create({ data: keyFields(k) });
       return true;
     } catch (error) {
       if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
       const retried = await prisma.reminderLog.updateMany({
-        where: { ...k, status: "FAILED", attempts: { lt: MAX_ATTEMPTS } },
+        where: { ...keyFields(k), status: "FAILED", attempts: { lt: MAX_ATTEMPTS } },
         data: { status: "PENDING", attempts: { increment: 1 } },
       });
       return retried.count === 1;
