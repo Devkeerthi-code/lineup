@@ -1,5 +1,5 @@
 import "server-only";
-import { ApiError, GoogleGenAI, type Part } from "@google/genai";
+import { ApiError, GoogleGenAI, ThinkingLevel, type Part } from "@google/genai";
 import { env } from "@/lib/env";
 import { ExtractionError } from "./errors";
 import { extractionInstructions } from "./prompt";
@@ -53,7 +53,11 @@ async function generate(model: string, input: ExtractionInput, now: Date): Promi
       responseMimeType: "application/json",
       responseJsonSchema: geminiResponseSchema(),
       temperature: 0,
-      httpOptions: { timeout: TIMEOUT_MS },
+      // Reading a poster needs little reasoning; low thinking keeps it to a few seconds.
+      thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+      // No SDK retries: its default backoff can run past a minute. We fall back
+      // to a second model ourselves instead.
+      httpOptions: { timeout: TIMEOUT_MS, retryOptions: { attempts: 1 } },
     },
   });
   if (response.promptFeedback?.blockReason) throw new ExtractionError("BLOCKED");
