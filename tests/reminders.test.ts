@@ -2,6 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { dispatchReminders, type ReminderKey, type ReminderStore } from "@/lib/reminders/dispatch";
 import { reminderMessage } from "@/lib/reminders/message";
 import {
+  type ReminderJob,
   currentOffset,
   needsReminder,
   planReminders,
@@ -122,8 +123,8 @@ describe("planReminders", () => {
 describe("dispatchReminders idempotency", () => {
   it("never sends the same reminder twice across repeated cron runs", async () => {
     const store = new MemoryStore();
-    const push = vi.fn(async () => {});
-    const email = vi.fn(async () => {});
+    const push = vi.fn(async (_job: ReminderJob) => {});
+    const email = vi.fn(async (_job: ReminderJob) => {});
     const jobs = planReminders([deadline()], now);
 
     const first = await dispatchReminders(jobs, store, { PUSH: push, EMAIL: email });
@@ -137,7 +138,7 @@ describe("dispatchReminders idempotency", () => {
 
   it("is safe when two runs overlap", async () => {
     const store = new MemoryStore();
-    const push = vi.fn(async () => {});
+    const push = vi.fn(async (_job: ReminderJob) => {});
     const jobs = planReminders([deadline({ recipients: [{ userId: "u1", email: "a@x.com", emailReminders: false, hasPush: true }] })], now);
 
     await Promise.all([
@@ -149,7 +150,7 @@ describe("dispatchReminders idempotency", () => {
 
   it("sends the next window's reminder later, but not the same one again", async () => {
     const store = new MemoryStore();
-    const push = vi.fn(async () => {});
+    const push = vi.fn(async (_job: ReminderJob) => {});
     const d = deadline({
       dueAt: hoursFromNow(30),
       recipients: [{ userId: "u1", email: "a@x.com", emailReminders: false, hasPush: true }],
@@ -166,7 +167,7 @@ describe("dispatchReminders idempotency", () => {
 
   it("retries a failed send on the next run, up to the attempt limit", async () => {
     const store = new MemoryStore();
-    const push = vi.fn(async () => {
+    const push = vi.fn(async (_job: ReminderJob) => {
       throw new Error("push service down");
     });
     const jobs = planReminders([deadline({ recipients: [{ userId: "u1", email: "a@x.com", emailReminders: false, hasPush: true }] })], now);
