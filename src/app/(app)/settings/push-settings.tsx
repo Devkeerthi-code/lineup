@@ -115,13 +115,10 @@ export function PushSettings({ vapidPublicKey, hasOtherDevices }: { vapidPublicK
       )}
 
       {state === "off" && (
-        <div className="flex flex-col items-start gap-2">
-          <p className="text-sm text-text-2">Get a notification 3 days, 24 hours and 3 hours before every deadline.</p>
-          <Button variant="primary" onClick={enable} pending={pending} pendingLabel="Turning on…">
-            <BellRing aria-hidden />
-            Enable reminders on this device
-          </Button>
-        </div>
+        <Button variant="primary" onClick={enable} pending={pending} pendingLabel="Turning on…" className="self-start">
+          <BellRing aria-hidden />
+          Enable reminders on this device
+        </Button>
       )}
 
       {state === "on" && (
