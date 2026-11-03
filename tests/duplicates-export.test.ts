@@ -152,3 +152,12 @@ describe("csv export", () => {
     expect(toCsv(["a", "b"], [[1, "x"]])).toBe("﻿a,b\r\n1,x\r\n");
   });
 });
+
+describe("file sniffing", () => {
+  it("identifies files by magic bytes, not extension", async () => {
+    const { sniffFile } = await import("@/lib/files");
+    expect(sniffFile(new Uint8Array([0xff, 0xd8, 0xff, 0xe0]))?.mime).toBe("image/jpeg");
+    expect(sniffFile(new TextEncoder().encode("%PDF-1.7"))?.kind).toBe("PDF");
+    expect(sniffFile(new TextEncoder().encode("<svg onload=alert(1)>"))).toBeNull();
+  });
+});
