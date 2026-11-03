@@ -6,6 +6,7 @@ import { ActionButton } from "@/components/action-button";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { submitWithoutReset } from "@/lib/submit-without-reset";
 import { loadDemoEventsAction, removeDemoEventsAction } from "@/server/actions/events";
 import { setEmailRemindersAction, updateNameAction } from "@/server/actions/settings";
 import type { ActionResult } from "@/server/actions/types";
@@ -81,7 +82,7 @@ export function NameForm({ name }: { name: string }) {
     return result;
   }, null);
   return (
-    <form action={action} className="flex flex-col gap-1.5">
+    <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-1.5">
       <label htmlFor="display-name" className="text-sm font-medium text-text-2">
         Name shown to teammates
       </label>

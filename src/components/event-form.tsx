@@ -2,12 +2,13 @@
 
 import { GitMerge, Plus, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useActionState, useState, type FormEvent, type ReactNode } from "react";
+import { useActionState, useState, type ReactNode } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Field, Input, Select, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/panel";
 import { EVENT_MODES, EVENT_TYPES } from "@/lib/event-meta";
 import type { EventFormValues } from "@/lib/events/form";
+import { submitWithoutReset } from "@/lib/submit-without-reset";
 import type { ActionResult } from "@/server/actions/types";
 
 export type DuplicateSuggestion = { id: string; name: string; when: string | null };
@@ -34,20 +35,12 @@ export function EventForm({ initial, action, submitLabel, cancelHref, duplicates
   const errors = state && !state.ok ? (state.fieldErrors ?? {}) : {};
   const err = (key: string) => errors[key];
 
-  // Submit manually so React doesn't reset the inputs when validation fails,
-  // and so the clicked button (save vs merge) is included.
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const submitter = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement | null;
-    const data = new FormData(e.currentTarget, submitter);
-    startTransition(() => dispatch(data));
-  }
 
   const updateRound = (key: number, patch: Partial<Round>) =>
     setRounds((rs) => rs.map((r) => (r.key === key ? { ...r, ...patch } : r)));
 
   return (
-    <form onSubmit={onSubmit} className="flex flex-col gap-6" noValidate>
+    <form onSubmit={submitWithoutReset(dispatch)} className="flex flex-col gap-6" noValidate>
       {notice}
 
       {duplicates.length > 0 && (

@@ -2,11 +2,12 @@
 
 import { FileText, ImageIcon, PenLine, TextQuote, Upload } from "lucide-react";
 import Link from "next/link";
-import { startTransition, useActionState, useEffect, useRef, useState, type FormEvent } from "react";
+import { useActionState, useEffect, useRef, useState } from "react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/panel";
 import { cn } from "@/lib/cn";
+import { submitWithoutReset } from "@/lib/submit-without-reset";
 import { extractEventAction, startManualEventAction } from "@/server/actions/extract";
 
 type Mode = "text" | "image" | "pdf";
@@ -23,13 +24,6 @@ export function AddEventForm() {
   const [mode, setMode] = useState<Mode>("text");
   const [state, action, pending] = useActionState(extractEventAction, null);
 
-  // Submitting manually (not via the form action prop) stops React from resetting
-  // the form, so pasted text survives an extraction error.
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    startTransition(() => action(data));
-  }
 
   return (
     <div className="flex flex-col gap-4">
@@ -53,7 +47,7 @@ export function AddEventForm() {
         ))}
       </div>
 
-      <form onSubmit={onSubmit} className="flex flex-col gap-4">
+      <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-4">
         <input type="hidden" name="mode" value={mode === "text" ? "text" : "file"} />
         {mode === "text" ? <TextInput disabled={pending} /> : <FileInput key={mode} kind={mode} disabled={pending} />}
 

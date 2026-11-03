@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/panel";
 import { cn } from "@/lib/cn";
+import { submitWithoutReset } from "@/lib/submit-without-reset";
 import { passwordSignInAction, passwordSignUpAction, sendMagicLinkAction } from "@/server/actions/auth";
 
 type Tab = "link" | "password";
@@ -44,7 +45,7 @@ export function LoginForms({ callbackUrl }: { callbackUrl: string }) {
 function MagicLinkForm({ callbackUrl }: { callbackUrl: string }) {
   const [state, action, pending] = useActionState(sendMagicLinkAction, null);
   return (
-    <form action={action} className="flex flex-col gap-4">
+    <form onSubmit={submitWithoutReset(action)} className="flex flex-col gap-4">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       <Field label="College or personal email">
         {(p) => <Input {...p} name="email" type="email" autoComplete="email" required placeholder="you@college.edu" />}
@@ -66,7 +67,7 @@ function PasswordForm({ callbackUrl }: { callbackUrl: string }) {
   const pending = signingIn || signingUp;
 
   return (
-    <form action={mode === "signin" ? signInAction : signUpAction} className="flex flex-col gap-4">
+    <form onSubmit={submitWithoutReset(mode === "signin" ? signInAction : signUpAction)} className="flex flex-col gap-4">
       <input type="hidden" name="callbackUrl" value={callbackUrl} />
       {mode === "signup" && (
         <Field label="Your name" hint="Shown to teammates.">

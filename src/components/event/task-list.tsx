@@ -1,30 +1,29 @@
 "use client";
 
 import { Check, Trash2 } from "lucide-react";
-import { startTransition, useActionState, useOptimistic, useTransition, type FormEvent } from "react";
+import { useActionState, useOptimistic, useTransition } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
+import { submitWithoutReset } from "@/lib/submit-without-reset";
 import { addTaskAction, assignTaskAction, deleteTaskAction, toggleTaskAction } from "@/server/actions/teams";
 
 export type TaskView = { id: string; title: string; done: boolean; assigneeId: string | null };
 export type Assignee = { id: string; name: string };
 
+function clearTitle(form: HTMLFormElement) {
+  const input = form.querySelector<HTMLInputElement>("input[name=title]");
+  if (input) {
+    input.value = "";
+    input.focus();
+  }
+}
+
 export function TaskList({ eventId, tasks, assignees }: { eventId: string; tasks: TaskView[]; assignees: Assignee[] }) {
   const [state, dispatch, pending] = useActionState(addTaskAction.bind(null, eventId), null);
   const canAssign = assignees.length > 1;
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const data = new FormData(form);
-    startTransition(async () => {
-      await dispatch(data);
-      form.reset();
-      form.querySelector<HTMLInputElement>("input[name=title]")?.focus();
-    });
-  }
 
   const done = tasks.filter((t) => t.done).length;
 
@@ -40,7 +39,7 @@ export function TaskList({ eventId, tasks, assignees }: { eventId: string; tasks
           <TaskItem key={t.id} task={t} assignees={assignees} canAssign={canAssign} />
         ))}
       </ul>
-      <form onSubmit={onSubmit} className="flex flex-col gap-2 sm:flex-row">
+      <form onSubmit={submitWithoutReset(dispatch, clearTitle)} className="flex flex-col gap-2 sm:flex-row">
         <Input name="title" placeholder="Add a task, e.g. Make the pitch deck" aria-label="New task" maxLength={200} required className="flex-1" />
         {canAssign && (
           <select name="assigneeId" aria-label="Assign to" className="field-input sm:w-40" defaultValue="">
