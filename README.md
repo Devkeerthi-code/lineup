@@ -2,7 +2,7 @@
 
 A tracker for college competitions that turns posters, WhatsApp forwards and PDF brochures into one list of deadlines, with reminders on your phone.
 
-**Live demo:** TODO: add the Vercel link after deploying.
+**Status:** not hosted yet. [Run it locally](#how-to-run-locally) or [deploy your own](#deploy).
 
 ## Who is this for and what problem does it solve?
 
